@@ -16,13 +16,16 @@ import (
 )
 
 type AuthServiceImp struct {
+	DB             *sql.DB
 	userRepository repository.UserRepository
 }
 
 func NewAuthService(
 	userRepository repository.UserRepository,
+	DB *sql.DB,
 ) AuthService {
 	return &AuthServiceImp{
+		DB:             DB,
 		userRepository: userRepository,
 	}
 }
@@ -55,9 +58,17 @@ func (service *AuthServiceImp) Register(ctx context.Context, input dto.RegisterR
 		UpdatedAt: time.Now(),
 	}
 
-	saveUser, err := service.userRepository.Insert(ctx, userDomain)
-
+	//transaksi brankas
+	tx, err := service.DB.BeginTx(ctx, nil)
 	if err != nil {
+		return dto.AuthResponse{}, fmt.Errorf("failed to begin transaction: %w", err)
+
+	}
+	defer tx.Rollback()
+
+	saveUser, err := service.userRepository.Insert(ctx, tx, userDomain)
+
+	if err := tx.Commit(); err != nil {
 		return dto.AuthResponse{}, err
 	}
 	userResponse := dto.AuthResponse{
