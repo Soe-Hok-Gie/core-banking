@@ -19,6 +19,15 @@ type BankServiceImp struct {
 	DB                *sql.DB
 }
 
+func NewBankService(userRepository repository.UserRepository,
+	accountRepository repository.AccountRepository,
+	DB *sql.DB,
+) BankService {
+	return &BankServiceImp{userRepository: userRepository,
+		accountRepository: accountRepository,
+		DB:                DB}
+}
+
 // func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input dto.RegisterAccount) error {
 // 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 // 	if err != nil {

@@ -12,6 +12,10 @@ type AccountRepositoryImp struct {
 	DB *sql.DB
 }
 
+func NewAccountRepository(DB *sql.DB) AccountRepository {
+	return &AccountRepositoryImp{DB: DB}
+}
+
 func (repository *AccountRepositoryImp) CreateAccount(ctx context.Context, tx *sql.Tx, account domain.Account) (domain.Account, error) {
 	script := "INSERT into accounts (user_id, account_number, balance) VALUES (?,?,?)"
 

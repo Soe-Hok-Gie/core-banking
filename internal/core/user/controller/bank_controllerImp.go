@@ -11,6 +11,10 @@ type BankControllerImp struct {
 	bankservice service.BankService
 }
 
+func NewBankController(bankservice service.BankService) BankController {
+	return &BankControllerImp{bankservice: bankservice}
+}
+
 func (controller *BankControllerImp) RegisterAndOpenAccount(writer http.ResponseWriter, request *http.Request) {
 	ctx := request.Context()
 
