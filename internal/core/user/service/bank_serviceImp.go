@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"math/rand"
 	"strconv"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -75,12 +76,15 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 	defer tx.Rollback()
 
 	// Save user ke database lewat repository
+	now := time.Now()
 	newUser := domain.User{
-		Name:     input.Name,
-		Email:    input.Email,
-		Password: hashedPasswordStr,
-		Status:   "ACTIVE",
-		RoleID:   input.RoleID,
+		Name:      input.Name,
+		Email:     input.Email,
+		Password:  hashedPasswordStr,
+		Status:    "ACTIVE",
+		RoleID:    input.RoleID,
+		CreatedAt: now,
+		UpdatedAt: now,
 	}
 
 	savedUser, err := service.userRepository.Insert(ctx, tx, newUser)
@@ -93,6 +97,8 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 		UserID:        savedUser.ID,
 		AccountNumber: accNumber,
 		Balance:       0.0, //saldo awal
+		CreatedAt:     now,
+		UpdatedAt:     now,
 	}
 
 	_, err = service.accountRepository.CreateAccount(ctx, tx, newAccount)
@@ -111,7 +117,7 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 		Email:         savedUser.Email,
 		AccountNumber: accNumber,
 		Balance:       0.0,
-		CreatedAt:     savedUser.CreatedAt,
+		CreatedAt:     newAccount.CreatedAt,
 	}
 	return accountResponse, nil
 }

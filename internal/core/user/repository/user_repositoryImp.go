@@ -42,29 +42,38 @@ func (repository *UserRepositoryImp) Insert(ctx context.Context, tx *sql.Tx, use
 	// return user, nil
 
 	// 1. Kolom tetap lengkap dan ID tetap dimasukkan manual (menjaga kecocokan database Anda)
-	script := "INSERT INTO users (id, name, email, password, status, role_id, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?)"
+	// 1. Hapus kolom 'id' dan satu tanda '?' dari query INSERT
+	script := "INSERT INTO users (name, email, password, status, role_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
 
+	var result sql.Result
 	var err error
 
 	if tx != nil {
-		// Jika dipanggil di dalam transaksi tingkat Service
-		_, err = tx.ExecContext(ctx, script, user.ID, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
+		// Jika dipanggil di dalam transaksi tingkat Service (tanpa user.ID)
+		result, err = tx.ExecContext(ctx, script, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
 	} else {
 		// Jika dipanggil mandiri tanpa transaksi, pastikan koneksi tidak nil
 		if repository.DB == nil {
 			log.Println("[ERROR] repository.DB bernilai nil!")
 			return domain.User{}, fmt.Errorf("database connection is nil")
 		}
-		_, err = repository.DB.ExecContext(ctx, script, user.ID, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
+		result, err = repository.DB.ExecContext(ctx, script, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
 	}
 
-	// 3. Penanganan error yang aman
+	// 2. Penanganan error yang aman
 	if err != nil {
 		log.Println("[DATABASE ERROR] Gagal mengeksekusi query Insert:", err.Error())
 		return domain.User{}, err
 	}
 
-	// Karena menggunakan UUID/String, kita tidak perlu memanggil LastInsertId()
+	// 3. Ambil ID auto_increment yang baru saja dibuat oleh MySQL
+	id, err := result.LastInsertId()
+	if err != nil {
+		log.Println("[DATABASE ERROR] Gagal mengambil LastInsertId:", err.Error())
+		return domain.User{}, err
+	}
+	user.ID = id
+
 	return user, nil
 }
 
