@@ -23,9 +23,17 @@ func main() {
 	userService := service.NewUserService(userRepository)
 	userController := controller.NewUserController(authService, userService)
 
+	//BankRouting
+	userRepository = repository.NewUserRepository(db) //kerena sama acuan variabelnya, maka gunakan = bukan :=
+	accountRepository := repository.NewAccountRepository(db)
+	bankService := service.NewBankService(userRepository, accountRepository, db)
+	bankController := controller.NewBankController(bankService)
+
 	r := mux.NewRouter()
 	r.HandleFunc("/auth/register", userController.Register).Methods("POST")
 	r.HandleFunc("/auth/login", userController.Login).Methods("POST")
+
+	r.HandleFunc("/auth/accountregister", bankController.RegisterAndOpenAccount).Methods("POST")
 
 	JWTMiddleware := middleware.JWTMiddleware()
 	r.Handle("/auth/login/profile", JWTMiddleware(http.HandlerFunc(userController.Profile))).Methods("GET")
