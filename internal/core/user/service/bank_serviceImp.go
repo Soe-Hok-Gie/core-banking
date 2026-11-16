@@ -19,7 +19,8 @@ type BankServiceImp struct {
 	DB                *sql.DB
 }
 
-func NewBankService(userRepository repository.UserRepository,
+func NewBankService(
+	userRepository repository.UserRepository,
 	accountRepository repository.AccountRepository,
 	DB *sql.DB,
 ) BankService {
