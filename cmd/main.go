@@ -19,7 +19,7 @@ func main() {
 	defer db.Close()
 
 	userRepository := repository.NewUserRepository(db)
-	authService := service.NewAuthService(userRepository)
+	authService := service.NewAuthService(userRepository, db)
 	userService := service.NewUserService(userRepository)
 	userController := controller.NewUserController(authService, userService)
 
