@@ -56,10 +56,6 @@ func (controller *BankControllerImp) CreateAdditionalAccount(writer http.Respons
 	ctx := request.Context()
 	userID, ok := request.Context().Value(middleware.UserIDKey).(int64)
 
-	// Bungkus userID ke dalam struct DTO
-	req := dto.CreateAdditionalAccountRequest{
-		UserID: userID,
-	}
 	if !ok {
 		writer.Header().Set("content-type", "application/json")
 		writer.WriteHeader(http.StatusUnauthorized)
@@ -70,7 +66,7 @@ func (controller *BankControllerImp) CreateAdditionalAccount(writer http.Respons
 		})
 		return
 	}
-	user, err := controller.bankservice.CreateAccountForExistingUser(ctx, req)
+	user, err := controller.bankservice.CreateAccountForExistingUser(ctx, userID)
 	if err != nil {
 		writer.Header().Set("content-type", "application/json")
 		writer.WriteHeader(http.StatusInternalServerError)
