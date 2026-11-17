@@ -3,6 +3,7 @@ package controller
 import (
 	"core-banking/internal/core/user/dto"
 	"core-banking/internal/core/user/service"
+	"core-banking/middleware"
 	"encoding/json"
 	"net/http"
 )
@@ -46,6 +47,41 @@ func (controller *BankControllerImp) RegisterAndOpenAccount(writer http.Response
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusCreated,
 		Status: "oke",
+		Data:   user,
+	})
+}
+
+func (controller *BankControllerImp) CreateAdditionalAccount(writer http.ResponseWriter, request *http.Request) {
+
+	ctx := request.Context()
+	userID, ok := request.Context().Value(middleware.UserIDKey).(int64)
+	if !ok {
+		writer.Header().Set("content-type", "application/json")
+		writer.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(writer).Encode(dto.Response{
+			Code:   http.StatusUnauthorized,
+			Status: "unauthorized",
+			Data:   nil,
+		})
+		return
+	}
+	user, err := controller.bankservice.CreateAccountForExistingUser(ctx, userID)
+	if err != nil {
+		writer.Header().Set("content-type", "application/json")
+		writer.WriteHeader(http.StatusInternalServerError)
+		json.NewEncoder(writer).Encode(dto.Response{
+			Code:   http.StatusInternalServerError,
+			Status: "server error",
+			Data:   "500",
+		})
+		return
+	}
+
+	writer.Header().Set("content-type", "application/json")
+	writer.WriteHeader(http.StatusCreated)
+	json.NewEncoder(writer).Encode(dto.Response{
+		Code:   http.StatusCreated,
+		Status: "201",
 		Data:   user,
 	})
 }
