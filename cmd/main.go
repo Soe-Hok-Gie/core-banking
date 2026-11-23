@@ -38,6 +38,9 @@ func main() {
 	JWTMiddleware := middleware.JWTMiddleware()
 	r.Handle("/auth/login/profile", JWTMiddleware(http.HandlerFunc(userController.Profile))).Methods("GET")
 
+	// Tambahkan route baru untuk buka rekening user yang sudah login
+	r.Handle("/accounts", JWTMiddleware(http.HandlerFunc(bankController.CreateAdditionalAccount))).Methods("POST")
+
 	// serverAddress := ":" + cfg.App.Port
 	// fmt.Println("Server Go berjalan di port", serverAddress)
 

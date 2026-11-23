@@ -6,6 +6,7 @@ import (
 	"core-banking/internal/core/user/dto"
 	"core-banking/internal/core/user/repository"
 	"database/sql"
+	"errors"
 	"fmt"
 	"math/rand"
 	"strconv"
@@ -120,4 +121,41 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 		CreatedAt:     newAccount.CreatedAt,
 	}
 	return accountResponse, nil
+}
+
+func (service *BankServiceImp) CreateAccountForExistingUser(ctx context.Context, UserID int64) (dto.AccountResponse, error) {
+	existingUser, err := service.userRepository.GetById(ctx, UserID)
+	if err != nil {
+		return dto.AccountResponse{}, err
+	}
+
+	if existingUser.Status != "active" {
+		return dto.AccountResponse{}, errors.New("akun user tidak aktif, tidak dapat membuka rekening baru")
+	}
+
+	now := time.Now()
+	accNumber := fmt.Sprintf("%010d", rand.Intn(10000000000))
+
+	newAccount := domain.Account{
+		UserID:        existingUser.ID,
+		AccountNumber: accNumber,
+		Balance:       0.0,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+	}
+
+	saveAccount, err := service.accountRepository.CreateAccount(ctx, nil, newAccount)
+	if err != nil {
+		return dto.AccountResponse{}, err
+	}
+
+	return dto.AccountResponse{
+		UserID:        existingUser.ID,
+		Name:          existingUser.Name,
+		Email:         existingUser.Email,
+		AccountNumber: saveAccount.AccountNumber,
+		Balance:       saveAccount.Balance,
+		CreatedAt:     saveAccount.CreatedAt,
+	}, nil
+
 }
