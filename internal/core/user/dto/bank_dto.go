@@ -17,3 +17,11 @@ type AccountResponse struct {
 	Balance       float64   `json:"balance"`
 	CreatedAt     time.Time `json:"created_at"`
 }
+
+type TopUpResponse struct {
+	ReferenceID string  `json:"reference_id"`
+	AccountID   int64   `json:"account_id"`
+	Amount      float64 `json:"amount"`
+	NewBalance  float64 `json:"new_balance"`
+	Message     string  `json:"message"`
+}
