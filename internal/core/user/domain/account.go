@@ -10,3 +10,10 @@ type Account struct {
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
+
+type TopUpRequest struct {
+	AccountID   int64
+	Amount      float64
+	ReferenceID string
+	Description string
+}
