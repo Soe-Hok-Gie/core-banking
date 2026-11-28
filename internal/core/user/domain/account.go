@@ -12,6 +12,7 @@ type Account struct {
 }
 
 type TopUpRequest struct {
+	UserID      int64
 	AccountID   int64
 	Amount      float64
 	ReferenceID string
