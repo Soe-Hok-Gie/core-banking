@@ -10,7 +10,12 @@ import (
 )
 
 type LedgerRepositoryImp struct {
-	DB sql.DB
+	DB *sql.DB
+}
+
+func NewLedgerRepository(DB *sql.DB) LedgerRepository {
+	return &LedgerRepositoryImp{DB: DB}
+
 }
 
 func (repository *LedgerRepositoryImp) TopUp(ctx context.Context, tx *sql.Tx, req domain.TopUpRequest) (float64, error) {

@@ -14,8 +14,14 @@ import (
 )
 
 type LedgerServiceImp struct {
-	LedgerRepository repository.LedgerRepository
+	ledgerRepository repository.LedgerRepository
 	DB               *sql.DB
+}
+
+func NewLedgerService(ledgerRepository repository.LedgerRepository,
+	DB *sql.DB) LedgerService {
+	return &LedgerServiceImp{ledgerRepository: ledgerRepository,
+		DB: DB}
 }
 
 var (
@@ -52,7 +58,7 @@ func (service *LedgerServiceImp) TopUp(ctx context.Context, req domain.TopUpRequ
 	}
 	defer tx.Rollback()
 
-	newBalance, err := service.LedgerRepository.TopUp(ctx, tx, req)
+	newBalance, err := service.ledgerRepository.TopUp(ctx, tx, req)
 	if err != nil {
 		return nil, err
 	}

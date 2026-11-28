@@ -13,6 +13,10 @@ type LedgerControllerImp struct {
 	ledgerservice service.LedgerService
 }
 
+func NewLedgerController(ledgerservice service.LedgerService) LedgerController {
+	return &LedgerControllerImp{ledgerservice: ledgerservice}
+}
+
 func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request *http.Request) {
 	// Pastikan method adalah POST
 	if request.Method != http.MethodPost {
@@ -58,7 +62,7 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 				Status: "Not Found",
 				Data:   err.Error(),
 			})
-		case errors.Is(err, service.ErrUsernameExists):
+		case errors.Is(err, service.ErrDuplicateRef):
 			writer.WriteHeader(http.StatusConflict)
 			json.NewEncoder(writer).Encode(dto.Response{
 				Code:   http.StatusConflict,

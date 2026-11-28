@@ -7,5 +7,5 @@ import (
 )
 
 type LedgerService interface {
-	TopUp(ctx context.Context, req domain.TopUpRequest) (dto.TopUpResponse, error)
+	TopUp(ctx context.Context, req domain.TopUpRequest) (*dto.TopUpResponse, error)
 }
