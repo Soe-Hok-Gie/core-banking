@@ -4,6 +4,7 @@ import (
 	"core-banking/internal/core/user/domain"
 	"core-banking/internal/core/user/dto"
 	"core-banking/internal/core/user/service"
+	"core-banking/middleware"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -18,6 +19,7 @@ func NewLedgerController(ledgerservice service.LedgerService) LedgerController {
 }
 
 func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request *http.Request) {
+
 	// Pastikan method adalah POST
 	if request.Method != http.MethodPost {
 		writer.Header().Set("content-type", "application/json")
@@ -43,12 +45,26 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 		return
 	}
 
-	// Panggil service
-	res, err := controller.ledgerservice.TopUp(request.Context(), req)
+	ctx := request.Context()
+	userID, ok := ctx.Value(middleware.UserIDKey).(int64)
+	if !ok {
+		writer.Header().Set("content-type", "application/json")
+		writer.WriteHeader(http.StatusUnauthorized)
+		json.NewEncoder(writer).Encode(dto.Response{
+			Code:   http.StatusUnauthorized,
+			Status: "Unauthorized",
+			Data:   "User tidak terautentikasi",
+		})
+		return
+	}
+	// Masukkan userID asli dari token ke dalam struct request
+	req.UserID = userID
+
+	res, err := controller.ledgerservice.TopUp(ctx, req)
 	if err != nil {
 		writer.Header().Set("content-type", "application/json")
 		switch {
-		case errors.Is(err, service.ErrInvalidAmount), errors.Is(err, service.ErrInvalidAccount):
+		case errors.Is(err, service.ErrInvalidAmount):
 			writer.WriteHeader(http.StatusBadRequest)
 			json.NewEncoder(writer).Encode(dto.Response{
 				Code:   http.StatusBadRequest,
@@ -73,8 +89,8 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 			writer.WriteHeader(http.StatusInternalServerError)
 			json.NewEncoder(writer).Encode(dto.Response{
 				Code:   http.StatusInternalServerError,
-				Status: "internal servel error",
-				Data:   "500",
+				Status: "Internal Server Error",
+				Data:   "Terjadi kesalahan pada server",
 			})
 		}
 		return
