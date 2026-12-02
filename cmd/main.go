@@ -29,6 +29,11 @@ func main() {
 	bankService := service.NewBankService(userRepository, accountRepository, db)
 	bankController := controller.NewBankController(bankService)
 
+	//LedgerRouting
+	ledgerRepository := repository.NewLedgerRepository(db)
+	ledgerService := service.NewLedgerService(ledgerRepository, db)
+	ledgerController := controller.NewLedgerController(ledgerService)
+
 	r := mux.NewRouter()
 	r.HandleFunc("/auth/register", userController.Register).Methods("POST")
 	r.HandleFunc("/auth/login", userController.Login).Methods("POST")
@@ -40,6 +45,9 @@ func main() {
 
 	// Tambahkan route baru untuk buka rekening user yang sudah login
 	r.Handle("/accounts", JWTMiddleware(http.HandlerFunc(bankController.CreateAdditionalAccount))).Methods("POST")
+
+	//route LedgerRouting (Top-up)
+	r.Handle("/auth/login/transaction/topup", JWTMiddleware(http.HandlerFunc(ledgerController.TopUp))).Methods("POST")
 
 	// serverAddress := ":" + cfg.App.Port
 	// fmt.Println("Server Go berjalan di port", serverAddress)
