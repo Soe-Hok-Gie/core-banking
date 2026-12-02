@@ -7,6 +7,7 @@ import (
 	"core-banking/middleware"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 )
 
@@ -60,8 +61,16 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 	// Masukkan userID asli dari token ke dalam struct request
 	req.UserID = userID
 
+	fmt.Println("========== TOPUP DEBUG ==========")
+	fmt.Println("JWT UserID:", userID)
+	fmt.Println("Request AccountID:", req.AccountID)
+	fmt.Println("Request Amount:", req.Amount)
+	fmt.Println("=================================")
+
 	res, err := controller.ledgerservice.TopUp(ctx, req)
 	if err != nil {
+		fmt.Println("TOPUP ERROR:", err)
+
 		writer.Header().Set("content-type", "application/json")
 		switch {
 		case errors.Is(err, service.ErrInvalidAmount):
