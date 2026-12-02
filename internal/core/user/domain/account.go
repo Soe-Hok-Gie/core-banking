@@ -12,9 +12,9 @@ type Account struct {
 }
 
 type TopUpRequest struct {
-	UserID      int64
-	AccountID   int64
-	Amount      float64
-	ReferenceID string
-	Description string
+	UserID      int64   `json:"user_id"`
+	AccountID   int64   `json:"account_id"`
+	Amount      float64 `json:"amount"`
+	ReferenceID string  `json:"reference_id"`
+	Description string  `json:"description"`
 }
