@@ -26,7 +26,7 @@ func (controller *BankControllerImp) RegisterAndOpenAccount(writer http.Response
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusBadRequest,
 			Status: "Bad Request",
-			Data:   "Data Salah",
+			Data:   "Input Salah",
 		})
 		return
 	}
@@ -36,8 +36,8 @@ func (controller *BankControllerImp) RegisterAndOpenAccount(writer http.Response
 		writer.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusInternalServerError,
-			Status: "internal servel error",
-			Data:   "500",
+			Status: "Internal Server Error",
+			Data:   "Server Error",
 		})
 		return
 	}
@@ -46,7 +46,7 @@ func (controller *BankControllerImp) RegisterAndOpenAccount(writer http.Response
 	writer.WriteHeader(http.StatusCreated)
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusCreated,
-		Status: "oke",
+		Status: "OK",
 		Data:   user,
 	})
 }
@@ -61,7 +61,7 @@ func (controller *BankControllerImp) CreateAdditionalAccount(writer http.Respons
 		writer.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusUnauthorized,
-			Status: "unauthorized",
+			Status: "Unauthorized",
 			Data:   nil,
 		})
 		return
@@ -72,8 +72,8 @@ func (controller *BankControllerImp) CreateAdditionalAccount(writer http.Respons
 		writer.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusInternalServerError,
-			Status: "server error",
-			Data:   "500",
+			Status: "Internal Server Error",
+			Data:   "Server Error",
 		})
 		return
 	}
@@ -82,7 +82,7 @@ func (controller *BankControllerImp) CreateAdditionalAccount(writer http.Respons
 	writer.WriteHeader(http.StatusCreated)
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusCreated,
-		Status: "201",
+		Status: "Created",
 		Data:   user,
 	})
 }

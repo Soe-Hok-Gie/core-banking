@@ -81,8 +81,8 @@ func (controller *UserControllerImp) Login(writer http.ResponseWriter, request *
 		writer.WriteHeader(http.StatusBadRequest)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusBadRequest,
-			Status: "400",
-			Data:   "Data salah",
+			Status: "Bad Request",
+			Data:   "Input Salah",
 		})
 		return
 	}
@@ -93,8 +93,8 @@ func (controller *UserControllerImp) Login(writer http.ResponseWriter, request *
 			writer.WriteHeader(http.StatusUnauthorized)
 			json.NewEncoder(writer).Encode(dto.Response{
 				Code:   http.StatusUnauthorized,
-				Status: "401",
-				Data:   "Failed",
+				Status: "Unauthorized",
+				Data:   "User tidak terautentikasi",
 			})
 			return
 		}
@@ -102,8 +102,8 @@ func (controller *UserControllerImp) Login(writer http.ResponseWriter, request *
 		writer.WriteHeader(http.StatusInternalServerError)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusInternalServerError,
-			Status: "500",
-			Data:   "server error",
+			Status: "InternalServerError",
+			Data:   "Server Error",
 		})
 		return
 	}
@@ -111,7 +111,7 @@ func (controller *UserControllerImp) Login(writer http.ResponseWriter, request *
 	writer.WriteHeader(http.StatusCreated)
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusCreated,
-		Status: "201",
+		Status: "Created",
 		Data:   user,
 	})
 }
@@ -126,8 +126,8 @@ func (controller *UserControllerImp) Profile(writer http.ResponseWriter, request
 		writer.WriteHeader(http.StatusUnauthorized)
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusUnauthorized,
-			Status: "401",
-			Data:   "failed",
+			Status: "Unauthorized",
+			Data:   "User tidak terautentikasi",
 		})
 		return
 	}
@@ -141,7 +141,7 @@ func (controller *UserControllerImp) Profile(writer http.ResponseWriter, request
 	writer.WriteHeader(http.StatusCreated)
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusCreated,
-		Status: "201",
+		Status: "Created",
 		Data:   user,
 	})
 }

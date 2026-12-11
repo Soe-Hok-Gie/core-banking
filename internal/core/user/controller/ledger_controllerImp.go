@@ -28,7 +28,7 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 		json.NewEncoder(writer).Encode(dto.Response{
 			Code:   http.StatusMethodNotAllowed,
 			Status: "Method Not Allowed",
-			Data:   "Method tidak diizinkan",
+			Data:   "fungsi tidak diizinkan",
 		})
 		return
 	}
@@ -99,7 +99,7 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 			json.NewEncoder(writer).Encode(dto.Response{
 				Code:   http.StatusInternalServerError,
 				Status: "Internal Server Error",
-				Data:   "Terjadi kesalahan pada server",
+				Data:   "Server Error",
 			})
 		}
 		return
@@ -109,7 +109,7 @@ func (controller *LedgerControllerImp) TopUp(writer http.ResponseWriter, request
 	writer.WriteHeader(http.StatusOK)
 	json.NewEncoder(writer).Encode(dto.Response{
 		Code:   http.StatusOK,
-		Status: "oke",
+		Status: "OK",
 		Data:   res,
 	})
 }
