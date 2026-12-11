@@ -24,12 +24,14 @@ func NewLedgerService(ledgerRepository repository.LedgerRepository,
 		DB: DB}
 }
 
+// Error Global
 var (
-	ErrInvalidAmount  = errors.New("nominal top-up minimal adalah 10000")
-	ErrInvalidAccount = errors.New("account_id tidak valid")
-	ErrDuplicateRef   = errors.New("duplikate ref")
+	ErrInvalidAmount  = errors.New("Nominal top-up = 10000")
+	ErrInvalidAccount = errors.New("Account_id tidak valid")
+	ErrDuplicateRef   = errors.New("Duplikat Ref")
 )
 
+// Generate Reference
 func generateReferenceID(prefix string) string {
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
@@ -49,7 +51,7 @@ func (service *LedgerServiceImp) TopUp(ctx context.Context, req domain.TopUpRequ
 		req.ReferenceID = generateReferenceID("TOPUP")
 	}
 	if req.Description == "" {
-		req.Description = "Top UP Saldo"
+		req.Description = "TOPUP Saldo"
 	}
 	//transaksi brankas
 	tx, err := service.DB.BeginTx(ctx, nil)
@@ -63,7 +65,7 @@ func (service *LedgerServiceImp) TopUp(ctx context.Context, req domain.TopUpRequ
 		return nil, err
 	}
 
-	// 4. WAJIB: Simpan transaksi secara permanen
+	//Required: Simpan transaksi secara permanen.
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}

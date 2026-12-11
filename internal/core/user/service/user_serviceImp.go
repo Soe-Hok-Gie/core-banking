@@ -16,7 +16,7 @@ func NewUserService(userRepository repository.UserRepository) UserService {
 }
 
 func (service *userServiceImp) Profile(ctx context.Context, userID int64) (domain.User, dto.UserResponse, error) {
-	//ambil data asli dari domain
+	//original data domain
 	userDomain, err := service.UserRepository.GetById(ctx, userID)
 	if err != nil {
 		return domain.User{}, dto.UserResponse{}, err
@@ -35,7 +35,7 @@ func (service *userServiceImp) Profile(ctx context.Context, userID int64) (domai
 		roleName = "unknown"
 	}
 
-	//msping data domain ke dto (field password jangan)
+	//mapping data domain ke dto (field password jangan)
 	userDto := dto.UserResponse{
 		ID:    userDomain.ID,
 		Name:  userDomain.Name,

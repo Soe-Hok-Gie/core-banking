@@ -61,7 +61,7 @@ func (service *AuthServiceImp) Register(ctx context.Context, input dto.RegisterR
 	//transaksi brankas
 	tx, err := service.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return dto.AuthResponse{}, fmt.Errorf("failed to begin transaction: %w", err)
+		return dto.AuthResponse{}, fmt.Errorf("Failed Transaction: %w", err)
 
 	}
 	defer tx.Rollback()

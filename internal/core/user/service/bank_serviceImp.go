@@ -31,33 +31,6 @@ func NewBankService(
 		DB:                DB}
 }
 
-// func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input dto.RegisterAccount) error {
-// 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
-// 	if err != nil {
-// 		return err
-// 	}
-
-// 	hashedPasswordStr := string(hashedPassword)
-
-// 	//generate account number
-// 	accNumber := strconv.Itoa(1000000000 + rand.Intn(9000000000))
-
-// 	//prosedur brankas
-// 	tx, err := service.DB.BeginTx(ctx, nil)
-// 	if err != nil {
-// 		return err
-// 	}
-// 	defer tx.Rollback()
-
-// 	//save user
-// 	newUser := domain.User{Name: input.Name, Email: input.Email, Password: hashedPasswordStr}
-// 	saveUser, err := service.userRepository.Insert(ctx, tx, newUser)
-// 	if err != nil {
-// 		return err
-// 	}
-
-// }
-
 func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input dto.RegisterAccount) (dto.AccountResponse, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 	if err != nil {
@@ -66,17 +39,16 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 
 	hashedPasswordStr := string(hashedPassword)
 
-	// Generate nomor rekening otomatis
+	// Generate Rekening Numbers
 	accNumber := strconv.Itoa(1000000000 + rand.Intn(9000000000))
 
-	//transaksi brankas
+	//Transaksi Brankas
 	tx, err := service.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return dto.AccountResponse{}, err
 	}
 	defer tx.Rollback()
 
-	// Save user ke database lewat repository
 	now := time.Now()
 	newUser := domain.User{
 		Name:      input.Name,
@@ -90,28 +62,28 @@ func (service *BankServiceImp) RegisterAndOpenAccount(ctx context.Context, input
 
 	savedUser, err := service.userRepository.Insert(ctx, tx, newUser)
 	if err != nil {
-		return dto.AccountResponse{}, err // FIX: Hanya return err
+		return dto.AccountResponse{}, err
 	}
 
-	//  Simpan Data Akun Bank menggunakan AccountRepository baru
+	// Save Bank Account (New AccountRepository)
 	newAccount := domain.Account{
 		UserID:        savedUser.ID,
 		AccountNumber: accNumber,
-		Balance:       0.0, //saldo awal
+		Balance:       0.0, //dafault saldo
 		CreatedAt:     now,
 		UpdatedAt:     now,
 	}
 
 	_, err = service.accountRepository.CreateAccount(ctx, tx, newAccount)
 	if err != nil {
-		return dto.AccountResponse{}, fmt.Errorf("gagal membuka rekening akun: %w", err)
+		return dto.AccountResponse{}, fmt.Errorf("failed create account: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return dto.AccountResponse{}, fmt.Errorf("failed to commit transaction: %w", err)
+		return dto.AccountResponse{}, fmt.Errorf("failed commit transaction: %w", err)
 	}
 
-	// 2. Petakan hasilnya ke DTO Response untuk dikembalikan ke Controller
+	// Mapping DTO Response
 	accountResponse := dto.AccountResponse{
 		UserID:        savedUser.ID,
 		Name:          savedUser.Name,
