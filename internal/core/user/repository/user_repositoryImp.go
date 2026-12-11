@@ -18,31 +18,6 @@ func NewUserRepository(DB *sql.DB) UserRepository {
 
 func (repository *UserRepositoryImp) Insert(ctx context.Context, tx *sql.Tx, user domain.User) (domain.User, error) {
 
-	// script := "INSERT INTO users (id,name,email,password,status,role_id,created_at, updated_at) VALUES(?,?,?,?,?,?,?,?)"
-
-	// // Pastikan repository.DB tidak nil sebelum dieksekusi agar tidak panic
-	// if repository.DB == nil {
-	// 	log.Println("[ERROR] repository.DB bernilai nil! Pastikan koneksi DB dioper saat memanggil NewUserRepository")
-	// 	return user, fmt.Errorf("database connection is nil")
-	// }
-
-	// result, err := repository.DB.ExecContext(ctx, script, user.ID, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
-
-	// if err != nil {
-	// 	// MENCETAK ERROR KE CONSOLE UNTUK DEBUGGING
-	// 	log.Println("[DATABASE ERROR] Gagal mengeksekusi query Insert:", err.Error())
-	// 	return user, err
-	// }
-
-	// id, err := result.LastInsertId()
-	// if err != nil {
-	// 	return user, err
-	// }
-	// user.ID = id
-	// return user, nil
-
-	// 1. Kolom tetap lengkap dan ID tetap dimasukkan manual (menjaga kecocokan database Anda)
-	// 1. Hapus kolom 'id' dan satu tanda '?' dari query INSERT
 	script := "INSERT INTO users (name, email, password, status, role_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
 
 	var result sql.Result
@@ -59,14 +34,11 @@ func (repository *UserRepositoryImp) Insert(ctx context.Context, tx *sql.Tx, use
 		}
 		result, err = repository.DB.ExecContext(ctx, script, user.Name, user.Email, user.Password, user.Status, user.RoleID, user.CreatedAt, user.UpdatedAt)
 	}
-
-	// 2. Penanganan error yang aman
 	if err != nil {
 		log.Println("[DATABASE ERROR] Gagal mengeksekusi query Insert:", err.Error())
 		return domain.User{}, err
 	}
 
-	// 3. Ambil ID auto_increment yang baru saja dibuat oleh MySQL
 	id, err := result.LastInsertId()
 	if err != nil {
 		log.Println("[DATABASE ERROR] Gagal mengambil LastInsertId:", err.Error())
